@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إنشاء حساب - منارة</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">&#x1F54C;</div>
+      <span class="logo-text">مَنَارَة</span>
+    </a>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-text" style="font-family:'Amiri',serif;color:var(--gold-dark);font-size:26px;font-weight:700">مَنَارَة</div>
+      <p>انضم لآلاف الحفّاظ · ابدأ رحلتك اليوم</p>
+    </div>
+    <div class="ornament-auth">&#10022; &#10022; &#10022;</div>
+
+    <div id="stepRegister">
+      <div class="form-group">
+        <label class="form-label">الاسم الكامل</label>
+        <input type="text" class="form-input" id="regName" placeholder="محمد أحمد">
+      </div>
+      <div class="form-group">
+        <label class="form-label">البريد الإلكتروني</label>
+        <input type="email" class="form-input" id="regEmail" placeholder="example@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">رقم الهاتف (اختياري)</label>
+        <input type="tel" class="form-input" id="regPhone" placeholder="05xxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور</label>
+        <input type="password" class="form-input" id="regPass" placeholder="٨ أحرف على الأقل">
+      </div>
+      <button class="btn-gold-full" onclick="register()" style="margin-top:4px">إنشاء الحساب</button>
+    </div>
+
+    <div id="stepOtp" style="display:none">
+      <div style="text-align:center;margin-bottom:20px;padding:14px;background:var(--gold-light);border:1px solid var(--border);border-radius:12px">
+        <div style="font-size:28px;margin-bottom:6px">&#x2709;</div>
+        <div style="font-size:14px;font-weight:500;color:var(--gold-dark)">تحقق من بريدك الإلكتروني</div>
+        <div style="font-size:12px;color:var(--ink-muted);margin-top:4px">أرسلنا رمز التحقق إلى بريدك</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">رمز التحقق OTP</label>
+        <input type="text" class="form-input" id="regOtp" placeholder="أدخل الرمز المكوّن من ٦ أرقام" maxlength="6" inputmode="numeric">
+      </div>
+      <button class="btn-gold-full" onclick="verifyOtp()" style="margin-bottom:10px">تأكيد وإتمام التسجيل</button>
+      <button class="btn-outline-full" onclick="resendOtp()">إعادة إرسال الرمز</button>
+    </div>
+
+    <div id="msgBox" style="margin-top:14px;padding:10px 14px;border-radius:8px;font-size:13px;display:none"></div>
+
+    <div class="ornament-auth" style="margin-top:20px">&#10022; &#10022; &#10022;</div>
+    <div class="auth-footer">لديك حساب بالفعل؟ <a href="login.html">سجّل دخولك</a></div>
+  </div>
+</div>
+
+<script>
+const API = '/api';
+let regIdentifier = '';
+
+function showMsg(text, isErr) {
+  const b = document.getElementById('msgBox');
+  b.style.display = 'block';
+  b.style.background = isErr ? '#FDF3F3' : '#F0F7E8';
+  b.style.border = isErr ? '1px solid #F09595' : '1px solid #C0DD97';
+  b.style.color = isErr ? '#791F1F' : '#27500A';
+  b.textContent = text;
+}
+
+async function register() {
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  if (!name)  return showMsg('الاسم مطلوب', true);
+  if (!email && !phone) return showMsg('البريد الإلكتروني أو الهاتف مطلوب', true);
+  if (!pass || pass.length < 6) return showMsg('كلمة المرور يجب أن تكون ٦ أحرف على الأقل', true);
+  try {
+    const r = await fetch(API + '/auth/register', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name, email: email||null, phone: phone||null, password: pass}),
+    });
+    const d = await r.json();
+    if (d.success) {
+      regIdentifier = email || phone;
+      document.getElementById('stepRegister').style.display = 'none';
+      document.getElementById('stepOtp').style.display = 'block';
+      showMsg('تم إرسال رمز التحقق إلى ' + regIdentifier, false);
+    } else { showMsg(d.message || 'حدث خطأ', true); }
+  } catch(e) { showMsg('تعذّر الاتصال بالخادم', true); }
+}
+
+async function verifyOtp() {
+  const otp = document.getElementById('regOtp').value.trim();
+  if (!otp || otp.length < 6) return showMsg('أدخل رمز التحقق المكوّن من ٦ أرقام', true);
+  try {
+    const r = await fetch(API + '/auth/otp/verify', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({identifier: regIdentifier, otp_code: otp}),
+    });
+    const d = await r.json();
+    if (d.success) {
+      localStorage.setItem('token', d.data.access_token);
+      localStorage.setItem('user', JSON.stringify({id: d.data.user_id, name: d.data.name}));
+      window.location.href = 'dashboard.html';
+    } else { showMsg(d.message || 'رمز غير صحيح', true); }
+  } catch(e) { showMsg('تعذّر الاتصال بالخادم', true); }
+}
+
+async function resendOtp() {
+  try {
+    const r = await fetch(API + '/auth/otp/resend', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({identifier: regIdentifier}),
+    });
+    const d = await r.json();
+    showMsg(d.success ? 'تم إعادة إرسال الرمز' : (d.message || 'حدث خطأ'), !d.success);
+  } catch(e) { showMsg('تعذّر الاتصال بالخادم', true); }
+}
+</script>
+</body>
+</html>

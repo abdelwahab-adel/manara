@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منارة – الرئيسية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/css/manara.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app-body">
+
+<div class="app-wrap">
+  <!-- Header -->
+  <div class="app-header">
+    <div>
+      <div class="header-sub">أهلاً بك،</div>
+      <div class="header-name" id="user-name">جاري التحميل...</div>
+    </div>
+    <div class="header-actions">
+      <div class="icon-btn"><i class="ti ti-bell"></i></div>
+      <div class="icon-btn" onclick="ManaraApp.Auth.logout()"><i class="ti ti-logout"></i></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="screen">
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card"><div class="value">—</div><div class="label">يوم متتالي 🔥</div></div>
+      <div class="stat-card"><div class="value">—</div><div class="label">نقطة</div></div>
+      <div class="stat-card"><div class="value">—</div><div class="label">دقة الحفظ</div></div>
+    </div>
+
+    <div class="ornament">&#10022; &#10022; &#10022;</div>
+
+    <!-- Surahs -->
+    <div class="section-title">تابع حفظك</div>
+    <div id="surahs-list"><div class="loading-state">جاري التحميل...</div></div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active"><i class="ti ti-home"></i><span>الرئيسية</span></div>
+    <div class="nav-item" onclick="window.location='/recite.html'"><i class="ti ti-microphone"></i><span>تسميع</span></div>
+    <div class="nav-item" onclick="window.location='/achievements.html'"><i class="ti ti-trophy"></i><span>إنجازات</span></div>
+    <div class="nav-item" onclick="window.location='/profile.html'"><i class="ti ti-user"></i><span>حسابي</span></div>
+  </div>
+</div>
+
+<script src="assets/js/manara.js"></script>
+<script>
+const { Quran, Gamification, UI, Toast, API } = ManaraApp;
+
+if (!API.isLoggedIn()) window.location.href = '/login.html';
+
+async function loadHome() {
+  try {
+    const [statsRes, surahsRes, progressRes] = await Promise.all([
+      Gamification.getStats(),
+      Quran.listSurahs(),
+      Quran.getProgress(),
+    ]);
+
+    const s = statsRes.data;
+    document.getElementById('user-name').textContent = s.name;
+
+    const statsEl = document.getElementById('stats-row');
+    const avgPct  = s.average_accuracy ? Math.round(s.average_accuracy * 100) + '٪' : '—';
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="value">${s.streak_count}</div><div class="label">يوم متتالي 🔥</div></div>
+      <div class="stat-card"><div class="value">${s.total_points}</div><div class="label">نقطة</div></div>
+      <div class="stat-card"><div class="value">${avgPct}</div><div class="label">دقة الحفظ</div></div>
+    `;
+
+    const progressMap = {};
+    (progressRes.data || []).forEach(p => progressMap[p.surah_id] = p);
+
+    const listEl = document.getElementById('surahs-list');
+    listEl.innerHTML = (surahsRes.data || []).slice(0, 10)
+      .map(s => UI.surahItem(s, progressMap[s.id]))
+      .join('');
+
+  } catch(e) { Toast.error('تعذر تحميل البيانات'); }
+}
+
+loadHome();
+</script>
+</body>
+</html>

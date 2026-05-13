@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منارة – حسابي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/css/manara.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app-body">
+<div class="app-wrap">
+
+  <div class="app-header">
+    <div class="header-name">حسابي</div>
+    <div></div>
+  </div>
+
+  <div class="screen">
+    <!-- Avatar -->
+    <div style="text-align:center;padding:14px 0 16px">
+      <div class="avatar-circle" id="avatar-circle">أ</div>
+      <div class="header-name mt-8" id="profile-name">—</div>
+      <div class="text-muted" id="profile-email">—</div>
+    </div>
+
+    <div class="ornament mb-12">&#10022; &#10022; &#10022;</div>
+
+    <!-- Stats cards -->
+    <div class="stats-row mb-16" id="profile-stats"></div>
+
+    <!-- Progress -->
+    <div class="section-title">تقدم الحفظ</div>
+    <div id="progress-list"></div>
+
+    <!-- Actions -->
+    <div class="section-title mt-8">الإعدادات</div>
+    <div class="card mb-8">
+      <div class="menu-item" onclick="window.location='/achievements.html'">
+        <i class="ti ti-trophy"></i><span>إنجازاتي وأوسمتي</span>
+        <i class="ti ti-chevron-left"></i>
+      </div>
+      <div class="menu-item" onclick="window.location='/recite.html'">
+        <i class="ti ti-microphone"></i><span>جلسات التسميع</span>
+        <i class="ti ti-chevron-left"></i>
+      </div>
+      <div class="menu-item logout" onclick="ManaraApp.Auth.logout()">
+        <i class="ti ti-logout"></i><span>تسجيل الخروج</span>
+        <i class="ti ti-chevron-left"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="window.location='/index.html'"><i class="ti ti-home"></i><span>الرئيسية</span></div>
+    <div class="nav-item" onclick="window.location='/recite.html'"><i class="ti ti-microphone"></i><span>تسميع</span></div>
+    <div class="nav-item" onclick="window.location='/achievements.html'"><i class="ti ti-trophy"></i><span>إنجازات</span></div>
+    <div class="nav-item active"><i class="ti ti-user"></i><span>حسابي</span></div>
+  </div>
+</div>
+
+<script src="assets/js/manara.js"></script>
+<script>
+const { Gamification, Quran, API, Toast } = ManaraApp;
+if (!API.isLoggedIn()) window.location.href = '/login.html';
+
+async function load() {
+  try {
+    const [statsRes, progressRes] = await Promise.all([
+      Gamification.getStats(),
+      Quran.getProgress(),
+    ]);
+    const s = statsRes.data;
+
+    document.getElementById('avatar-circle').textContent = s.name?.charAt(0) || 'أ';
+    document.getElementById('profile-name').textContent  = s.name;
+
+    const me = await API.get('/auth/me');
+    document.getElementById('profile-email').textContent = me.data?.email || me.data?.phone || '';
+
+    const avgPct = s.average_accuracy ? Math.round(s.average_accuracy * 100) + '٪' : '—';
+    document.getElementById('profile-stats').innerHTML = `
+      <div class="stat-card"><div class="value">${s.total_sessions}</div><div class="label">جلسة</div></div>
+      <div class="stat-card"><div class="value">${s.surahs_completed}</div><div class="label">سورة مكتملة</div></div>
+      <div class="stat-card"><div class="value">${avgPct}</div><div class="label">متوسط الدقة</div></div>
+    `;
+
+    document.getElementById('progress-list').innerHTML = (progressRes.data || []).map(p => `
+      <div class="surah-item mb-8">
+        <div class="surah-num">${p.surah_id}</div>
+        <div class="surah-info">
+          <div class="surah-name">${p.surah_name}</div>
+          <div class="surah-meta">محاولات: ${p.attempts} · أفضل: ${p.best_score ? Math.round(p.best_score*100)+'٪' : '—'}</div>
+          <div class="surah-progress">
+            <div class="surah-progress-fill" style="width:${p.best_score ? Math.round(p.best_score*100) : 0}%"></div>
+          </div>
+        </div>
+        ${p.is_completed ? '<i class="ti ti-check" style="color:var(--gold-dark);font-size:16px"></i>' : ''}
+      </div>`).join('') || '<p class="text-muted text-center">لم تبدأ أي سورة بعد</p>';
+
+  } catch(e) { Toast.error('تعذر تحميل الملف الشخصي'); }
+}
+
+load();
+</script>
+</body>
+</html>

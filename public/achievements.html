@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منارة – الإنجازات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/css/manara.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app-body">
+<div class="app-wrap">
+
+  <div class="app-header">
+    <div class="header-name">إنجازاتي</div>
+    <div></div>
+  </div>
+
+  <div class="screen">
+    <!-- Streak -->
+    <div class="streak-card" id="streak-card">
+      <div class="streak-number" id="streak-num">—</div>
+      <div class="streak-label">يوم متتالي</div>
+      <div class="days-row" id="days-row"></div>
+    </div>
+
+    <!-- Badges -->
+    <div class="section-title">الأوسمة</div>
+    <div class="badge-grid" id="badges-grid">
+      <div class="loading-state">جاري التحميل...</div>
+    </div>
+
+    <!-- Challenges -->
+    <div class="section-title">التحديات</div>
+    <div id="challenges-list">
+      <div class="loading-state">جاري التحميل...</div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="window.location='/index.html'"><i class="ti ti-home"></i><span>الرئيسية</span></div>
+    <div class="nav-item" onclick="window.location='/recite.html'"><i class="ti ti-microphone"></i><span>تسميع</span></div>
+    <div class="nav-item active"><i class="ti ti-trophy"></i><span>إنجازات</span></div>
+    <div class="nav-item" onclick="window.location='/profile.html'"><i class="ti ti-user"></i><span>حسابي</span></div>
+  </div>
+</div>
+
+<script src="assets/js/manara.js"></script>
+<script>
+const { Gamification, UI, Toast } = ManaraApp;
+const DAYS = ['س','ح','ن','ث','ر','خ','ج'];
+
+const ALL_BADGES = [
+  {type:'first_recitation', label:'أول تلاوة',       desc:'أكملت أول جلسة'},
+  {type:'streak_3',         label:'٣ أيام متتالية',  desc:'ستريك ٣ أيام'},
+  {type:'streak_7',         label:'أسبوع الإتقان',   desc:'ستريك ٧ أيام'},
+  {type:'streak_30',        label:'شهر الحافظ',       desc:'ستريك ٣٠ يوماً'},
+  {type:'perfect_score',    label:'تلاوة مثالية',    desc:'دقة ٩٨٪+'},
+  {type:'surah_complete',   label:'سورة مكتملة',     desc:'إتمام سورة كاملة'},
+  {type:'quiz_master',      label:'سيد الاختبارات',  desc:'١٠ إجابات صحيحة'},
+];
+
+if (!ManaraApp.API.isLoggedIn()) window.location.href = '/login.html';
+
+async function load() {
+  try {
+    const [statsRes, badgesRes, challRes] = await Promise.all([
+      Gamification.getStats(),
+      Gamification.getBadges(),
+      Gamification.getChallenges(),
+    ]);
+
+    const streak = statsRes.data.streak_count;
+    document.getElementById('streak-num').textContent = streak;
+    const daysEl = document.getElementById('days-row');
+    daysEl.innerHTML = DAYS.map((d, i) => {
+      const cls = i < streak ? 'd-done' : i === streak ? 'd-today' : 'd-off';
+      return `<div class="day-dot ${cls}">${d}</div>`;
+    }).join('');
+
+    const earned = new Set((badgesRes.data || []).map(b => b.badge_type));
+    document.getElementById('badges-grid').innerHTML = ALL_BADGES.map(b =>
+      UI.badge(b.type, b.label, b.desc, earned.has(b.type))
+    ).join('');
+
+    document.getElementById('challenges-list').innerHTML =
+      (challRes.data || []).map(c => UI.challengeCard(c)).join('');
+
+  } catch(e) { Toast.error('تعذر تحميل الإنجازات'); }
+}
+
+async function joinChallenge(id) {
+  try {
+    await Gamification.joinChallenge(id);
+    Toast.success('تم الانضمام للتحدي!');
+    load();
+  } catch(e) { Toast.error(e.message); }
+}
+
+window.joinChallenge = joinChallenge;
+load();
+</script>
+</body>
+</html>

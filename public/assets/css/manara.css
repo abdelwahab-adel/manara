@@ -1,0 +1,416 @@
+/* ═══════════════════════════════════════════════
+   منارة — Manara Design System
+   ألوان المصحف الشريف: الذهبي والكريمي
+   ═══════════════════════════════════════════════ */
+
+/* ── Variables ── */
+:root {
+  --gold:        #B8860B;
+  --gold-light:  #F5E6C0;
+  --gold-mid:    #D4A843;
+  --gold-dark:   #7A5800;
+  --gold-border: #C9A84C;
+  --cream:       #FDF8EE;
+  --cream-dark:  #F0E6CC;
+  --ink:         #1A1209;
+  --ink-soft:    #3D2E0E;
+  --white:       #FFFFFF;
+
+  --radius-sm:  8px;
+  --radius-md:  12px;
+  --radius-lg:  18px;
+  --radius-xl:  26px;
+
+  --font-arabic: 'Cairo', 'Segoe UI', sans-serif;
+  --font-quran:  'Amiri', 'Traditional Arabic', serif;
+}
+
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-arabic);
+  background: var(--cream);
+  color: var(--ink);
+  direction: rtl;
+  min-height: 100vh;
+}
+
+/* ── Typography ── */
+.font-quran  { font-family: var(--font-quran); }
+h1 { font-size: 24px; font-weight: 700; color: var(--ink); }
+h2 { font-size: 20px; font-weight: 600; color: var(--ink); }
+h3 { font-size: 16px; font-weight: 600; color: var(--ink-soft); }
+p  { font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
+
+/* ── Ornament ── */
+.ornament {
+  text-align: center;
+  color: var(--gold-mid);
+  font-size: 16px;
+  letter-spacing: 6px;
+  margin: 10px 0;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-arabic);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-align: center;
+  transition: opacity .15s;
+}
+.btn:active { opacity: .82; }
+
+.btn-primary {
+  background: var(--gold-dark);
+  color: var(--gold-light);
+}
+.btn-outline {
+  background: var(--white);
+  border: 1px solid var(--gold-border);
+  color: var(--gold-dark);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--gold-dark);
+}
+
+/* ── Input ── */
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--white);
+  margin-bottom: 10px;
+}
+.input-group i   { color: var(--gold-mid); font-size: 16px; flex-shrink: 0; }
+.input-group input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: var(--font-arabic);
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent;
+  direction: rtl;
+}
+.input-group input::placeholder { color: var(--gold-mid); }
+
+/* ── Cards ── */
+.card {
+  background: var(--white);
+  border: 1px solid var(--cream-dark);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+.card-gold {
+  background: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+/* ── Stat Row ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 6px;
+  text-align: center;
+}
+.stat-card .value { font-size: 20px; font-weight: 700; color: var(--gold-dark); }
+.stat-card .label { font-size: 10px; color: var(--gold); margin-top: 2px; }
+
+/* ── Surah List Item ── */
+.surah-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--cream-dark);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.surah-item:hover { border-color: var(--gold-border); }
+.surah-num {
+  width: 32px; height: 32px;
+  background: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--gold-dark);
+  flex-shrink: 0;
+}
+.surah-info { flex: 1; }
+.surah-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.surah-meta { font-size: 11px; color: var(--gold); }
+.surah-progress {
+  height: 4px; background: var(--cream-dark);
+  border-radius: 2px; margin-top: 4px; overflow: hidden;
+}
+.surah-progress-fill { height: 100%; background: var(--gold-mid); border-radius: 2px; }
+
+/* ── Ayah Box ── */
+.ayah-box {
+  background: var(--white);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.ayah-text {
+  font-family: var(--font-quran);
+  font-size: 18px;
+  color: var(--ink);
+  line-height: 2.2;
+}
+.bismillah {
+  font-family: var(--font-quran);
+  font-size: 14px;
+  color: var(--gold-dark);
+  text-align: center;
+  margin-bottom: 10px;
+}
+.ayah-number { font-size: 11px; color: var(--gold); margin-top: 6px; }
+
+/* ── Mic Button ── */
+.mic-container { text-align: center; padding: 16px 0; }
+.mic-ring {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--gold-light);
+  border: 2px solid var(--gold-border);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
+  cursor: pointer;
+  transition: background .15s;
+}
+.mic-ring:hover  { background: var(--gold-mid); }
+.mic-ring:hover i { color: var(--white); }
+.mic-ring i { font-size: 30px; color: var(--gold-dark); }
+.mic-ring.recording { background: var(--gold-mid); border-color: var(--gold-dark); }
+.mic-ring.recording i { color: var(--white); }
+.mic-label { font-size: 12px; color: var(--gold); }
+
+/* ── Waveform ── */
+.waveform {
+  display: flex; align-items: center; gap: 3px;
+  justify-content: center; height: 32px; margin-bottom: 10px;
+}
+.waveform span {
+  width: 3px; border-radius: 2px;
+  background: var(--gold-mid);
+  transition: height .2s;
+}
+
+/* ── Feedback Items ── */
+.fb-item {
+  display: flex; align-items: flex-start;
+  gap: 8px; padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+}
+.fb-correct { background: #F0F7E8; border: 1px solid #C0DD97; }
+.fb-wrong   { background: #FDF3F3; border: 1px solid #F09595; }
+.fb-item i  { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.fb-correct i { color: #27500A; }
+.fb-wrong   i { color: #791F1F; }
+.fb-word    { font-size: 13px; font-weight: 600; }
+.fb-detail  { font-size: 11px; margin-top: 2px; }
+.fb-correct .fb-word   { color: #27500A; }
+.fb-correct .fb-detail { color: #3B6D11; }
+.fb-wrong   .fb-word   { color: #791F1F; }
+.fb-wrong   .fb-detail { color: #A32D2D; }
+
+/* ── Streak ── */
+.streak-card {
+  background: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.streak-number { font-size: 40px; font-weight: 700; color: var(--gold-dark); line-height: 1; }
+.streak-label  { font-size: 12px; color: var(--gold); margin: 4px 0 10px; }
+.days-row { display: flex; gap: 5px; justify-content: center; }
+.day-dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600;
+}
+.day-done  { background: var(--gold-mid); color: #fff; }
+.day-today { background: var(--gold-light); border: 2px solid var(--gold-mid); color: var(--gold-dark); }
+.day-off   { background: var(--cream-dark); color: var(--gold-mid); }
+
+/* ── Badges ── */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.badge-item {
+  background: var(--white);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 12px 8px;
+  text-align: center;
+}
+.badge-item.locked { opacity: .4; }
+.badge-item i      { font-size: 22px; color: var(--gold-mid); display: block; margin-bottom: 4px; }
+.badge-title       { font-size: 11px; font-weight: 600; color: var(--gold-dark); }
+.badge-sub         { font-size: 10px; color: var(--gold); margin-top: 2px; }
+
+/* ── Challenge Card ── */
+.challenge-card {
+  background: var(--white);
+  border: 1px solid var(--cream-dark);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.challenge-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.challenge-name   { font-size: 13px; font-weight: 600; color: var(--ink); }
+.challenge-pts    { font-size: 12px; font-weight: 700; color: var(--gold-dark); }
+.challenge-bar    { height: 5px; background: var(--cream-dark); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+.challenge-fill   { height: 100%; background: var(--gold-mid); border-radius: 3px; }
+.challenge-sub    { font-size: 10px; color: var(--gold); }
+
+/* ── Quiz ── */
+.quiz-option {
+  padding: 11px 14px;
+  border: 1px solid var(--cream-dark);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--white);
+  cursor: pointer;
+  transition: all .15s;
+}
+.quiz-option:hover   { border-color: var(--gold-border); background: var(--gold-light); }
+.quiz-option.selected { border-color: var(--gold-mid); background: var(--gold-light); color: var(--gold-dark); font-weight: 600; }
+.quiz-option.correct  { border-color: #3B6D11; background: #EAF3DE; color: #27500A; }
+.quiz-option.wrong    { border-color: #A32D2D; background: #FCEBEB; color: #791F1F; }
+
+.tip-box {
+  background: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--gold-dark);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+/* ── Progress bar ── */
+.progress-bar { height: 6px; background: var(--cream-dark); border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+.progress-fill { height: 100%; background: var(--gold-mid); border-radius: 3px; transition: width .4s; }
+
+/* ── Section Title ── */
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-mid);
+  letter-spacing: .08em;
+  margin-bottom: 10px;
+  margin-top: 4px;
+}
+
+/* ── Result Score ── */
+.result-score {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--gold-border);
+  background: var(--gold-light);
+  margin: 0 auto 10px;
+}
+.result-score span { font-size: 26px; font-weight: 700; color: var(--gold-dark); }
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  display: flex;
+  border-top: 1px solid var(--gold-border);
+  padding: 8px 4px 12px;
+  background: var(--cream);
+}
+.nav-item { flex: 1; text-align: center; cursor: pointer; }
+.nav-item i    { font-size: 20px; color: var(--gold-mid); display: block; }
+.nav-item span { font-size: 9px; color: var(--gold-mid); display: block; margin-top: 2px; }
+.nav-item.active i    { color: var(--gold-dark); }
+.nav-item.active span { color: var(--gold-dark); }
+
+/* ── Status Bar ── */
+.status-bar {
+  background: var(--gold-dark);
+  padding: 10px 14px 8px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.status-bar .notch {
+  width: 54px; height: 10px;
+  background: var(--gold);
+  border-radius: 0 0 8px 8px;
+}
+.status-bar .time { color: var(--gold-light); font-size: 11px; }
+
+/* ── Header ── */
+.page-header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 0;
+  margin-bottom: 4px;
+}
+.page-header-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+
+/* ── Screen ── */
+.screen { padding: 14px 14px 0; }
+
+/* ── Logo ── */
+.logo-area { text-align: center; padding: 20px 0 16px; }
+.logo-icon {
+  width: 54px; height: 54px;
+  background: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
+}
+.logo-icon i  { font-size: 26px; color: var(--gold-dark); }
+.logo-name    { font-size: 20px; font-weight: 700; color: var(--gold-dark); }
+.logo-tagline { font-size: 11px; color: var(--gold); margin-top: 3px; }
+
+/* ── Utility ── */
+.text-gold   { color: var(--gold-dark); }
+.text-muted  { color: var(--gold); }
+.text-center { text-align: center; }
+.mb-8  { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mt-8  { margin-top: 8px; }
+.gap-8 { gap: 8px; }
+.flex  { display: flex; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }

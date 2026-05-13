@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منارة – التسميع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/css/manara.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="app-body">
+<div class="app-wrap">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="back-btn" onclick="history.back()"><i class="ti ti-arrow-right"></i></div>
+    <div class="header-name">التسميع الصوتي</div>
+    <div></div>
+  </div>
+
+  <div class="screen">
+    <!-- Step 1: Select -->
+    <div id="step-select">
+      <div class="ornament mb-12">&#10022; &#10022; &#10022;</div>
+      <div class="section-title">اختر السورة</div>
+      <div class="input-group mb-12">
+        <i class="ti ti-search"></i>
+        <input id="surah-search" type="text" placeholder="ابحث عن سورة..." oninput="filterSurahs()">
+      </div>
+      <div id="surah-picker" style="max-height:300px;overflow-y:auto"></div>
+      <div id="range-select" style="display:none">
+        <div class="ornament mb-8">&#10022; &#10022; &#10022;</div>
+        <div class="section-title" id="selected-surah-name">الآيات</div>
+        <div class="flex gap-8 mb-12">
+          <div class="input-group" style="flex:1">
+            <i class="ti ti-list-numbers"></i>
+            <input id="ayah-start" type="number" placeholder="من آية" min="1">
+          </div>
+          <div class="input-group" style="flex:1">
+            <i class="ti ti-list-numbers"></i>
+            <input id="ayah-end" type="number" placeholder="إلى آية" min="1">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="startSession()">بدء التسميع</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Record -->
+    <div id="step-record" style="display:none">
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="ayahs-display"></div>
+      <div class="mic-container">
+        <div class="waveform" id="waveform">
+          <span style="height:4px"></span><span style="height:4px"></span>
+          <span style="height:4px"></span><span style="height:4px"></span>
+          <span style="height:4px"></span><span style="height:4px"></span>
+          <span style="height:4px"></span><span style="height:4px"></span>
+          <span style="height:4px"></span>
+        </div>
+        <div class="mic-ring" id="mic-btn" onclick="toggleRecording()">
+          <i class="ti ti-microphone"></i>
+        </div>
+        <div class="mic-label" id="mic-label">اضغط للتسجيل</div>
+      </div>
+      <button class="btn btn-outline" id="submit-btn" style="display:none" onclick="submitRecording()">
+        إرسال للتحليل
+      </button>
+    </div>
+
+    <!-- Step 3: Results -->
+    <div id="step-results" style="display:none">
+      <div style="text-align:center;padding:14px 0 10px">
+        <div class="result-score"><span id="result-pct">—</span></div>
+        <div class="section-title mt-8">نتيجة التسميع</div>
+      </div>
+      <div class="card-gold mb-12 text-center" id="result-feedback"></div>
+      <div class="section-title">تفصيل الكلمات</div>
+      <div id="word-feedback"></div>
+      <button class="btn btn-primary mt-8" onclick="resetSession()">تسميع مرة أخرى</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="window.location='/index.html'"><i class="ti ti-home"></i><span>الرئيسية</span></div>
+    <div class="nav-item active"><i class="ti ti-microphone"></i><span>تسميع</span></div>
+    <div class="nav-item" onclick="window.location='/achievements.html'"><i class="ti ti-trophy"></i><span>إنجازات</span></div>
+    <div class="nav-item" onclick="window.location='/profile.html'"><i class="ti ti-user"></i><span>حسابي</span></div>
+  </div>
+</div>
+
+<script src="assets/js/manara.js"></script>
+<script>
+const { Quran, Recitation, UI, Toast, Recorder, Waveform } = ManaraApp;
+let allSurahs = [], selectedSurah = null, audioBlob = null, sessionId = null;
+let timer, seconds = 0;
+
+if (!ManaraApp.API.isLoggedIn()) window.location.href = '/login.html';
+
+async function init() {
+  const res = await Quran.listSurahs();
+  allSurahs = res.data || [];
+  renderSurahs(allSurahs);
+}
+
+function renderSurahs(list) {
+  document.getElementById('surah-picker').innerHTML = list.slice(0, 20).map(s => `
+    <div class="surah-item" onclick="selectSurah(${s.id},'${s.name_ar}',${s.total_ayahs})">
+      <div class="surah-num">${s.number}</div>
+      <div class="surah-info">
+        <div class="surah-name">${s.name_ar}</div>
+        <div class="surah-meta">${s.total_ayahs} آية</div>
+      </div>
+      <i class="ti ti-chevron-left" style="color:var(--gold-mid)"></i>
+    </div>`).join('');
+}
+
+function filterSurahs() {
+  const q = document.getElementById('surah-search').value;
+  renderSurahs(q ? allSurahs.filter(s => s.name_ar.includes(q)) : allSurahs);
+}
+
+function selectSurah(id, name, total) {
+  selectedSurah = { id, name, total };
+  document.getElementById('selected-surah-name').textContent = `سورة ${name}`;
+  document.getElementById('ayah-start').max = total;
+  document.getElementById('ayah-end').max   = total;
+  document.getElementById('ayah-start').value = 1;
+  document.getElementById('ayah-end').value   = Math.min(5, total);
+  document.getElementById('range-select').style.display = '';
+  document.getElementById('surah-picker').style.display = 'none';
+}
+
+async function startSession() {
+  if (!selectedSurah) return;
+  const s = +document.getElementById('ayah-start').value;
+  const e = +document.getElementById('ayah-end').value;
+  if (s < 1 || e < s) return Toast.error('نطاق الآيات غير صحيح');
+
+  try {
+    const res = await Quran.getAyahs(selectedSurah.id, s, e);
+    const ayahs = res.data || [];
+    document.getElementById('ayahs-display').innerHTML = ayahs.map(a => `
+      <div class="ayah-box mb-8">
+        <div class="ayah-text">${a.text_ar}</div>
+        <div class="ayah-number">الآية ${a.number}</div>
+      </div>`).join('');
+    document.getElementById('step-select').style.display = 'none';
+    document.getElementById('step-record').style.display = '';
+  } catch(e) { Toast.error('تعذر تحميل الآيات'); }
+}
+
+async function toggleRecording() {
+  const micBtn   = document.getElementById('mic-btn');
+  const micLabel = document.getElementById('mic-label');
+  const waveEl   = document.getElementById('waveform');
+
+  if (!Recorder.isRecording) {
+    await Recorder.start();
+    micBtn.classList.add('recording');
+    micLabel.textContent = '٠٠:٠٠ — اضغط لإيقاف التسجيل';
+    Waveform.start(waveEl);
+    seconds = 0;
+    timer = setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds/60)).padStart(2,'0');
+      const s = String(seconds%60).padStart(2,'0');
+      micLabel.textContent = `${m}:${s} — اضغط لإيقاف التسجيل`;
+    }, 1000);
+  } else {
+    clearInterval(timer);
+    audioBlob = await Recorder.stop();
+    micBtn.classList.remove('recording');
+    micLabel.textContent = 'تم التسجيل ✓';
+    Waveform.stop(waveEl);
+    document.getElementById('submit-btn').style.display = '';
+  }
+}
+
+async function submitRecording() {
+  if (!audioBlob) return Toast.error('سجّل تلاوتك أولاً');
+  const s = +document.getElementById('ayah-start').value;
+  const e = +document.getElementById('ayah-end').value;
+  document.getElementById('submit-btn').textContent = 'جاري التحليل...';
+  document.getElementById('submit-btn').disabled = true;
+
+  try {
+    const res = await Recitation.analyze(selectedSurah.id, s, e, audioBlob);
+    sessionId  = res.data.session_id;
+    await new Promise(r => setTimeout(r, 1500));
+    const fb   = await Recitation.getFeedback(sessionId);
+    const data = fb.data;
+
+    document.getElementById('result-pct').textContent = Math.round(data.accuracy_score * 100) + '٪';
+    document.getElementById('result-feedback').textContent = data.feedback_ar;
+
+    const allDiffs = data.ayah_results.flatMap(r => r.word_diff || []);
+    document.getElementById('word-feedback').innerHTML = allDiffs.map(d => UI.feedbackItem(d)).join('');
+
+    document.getElementById('step-record').style.display  = 'none';
+    document.getElementById('step-results').style.display = '';
+  } catch(e) {
+    Toast.error('حدث خطأ في التحليل');
+    document.getElementById('submit-btn').textContent = 'إرسال للتحليل';
+    document.getElementById('submit-btn').disabled = false;
+  }
+}
+
+function resetSession() {
+  audioBlob = null; sessionId = null;
+  document.getElementById('step-results').style.display = 'none';
+  document.getElementById('step-record').style.display  = 'none';
+  document.getElementById('step-select').style.display  = '';
+  document.getElementById('range-select').style.display = 'none';
+  document.getElementById('surah-picker').style.display = '';
+  document.getElementById('submit-btn').style.display   = 'none';
+  document.getElementById('submit-btn').textContent = 'إرسال للتحليل';
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('mic-label').textContent = 'اضغط للتسجيل';
+  document.getElementById('mic-btn').classList.remove('recording');
+  Waveform.stop(document.getElementById('waveform'));
+}
+
+init();
+</script>
+</body>
+</html>

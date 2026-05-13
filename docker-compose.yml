@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: manara_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: manara_db
+      MYSQL_USER: manara_user
+      MYSQL_PASSWORD: manara_pass
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: manara_api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: manara_db
+      DB_USERNAME: manara_user
+      DB_PASSWORD: manara_pass
+      JWT_SECRET: change-this-in-production
+      APP_ENV: production
+    volumes:
+      - ./models:/var/www/html/models
+      - audio_uploads:/var/www/html/uploads/audio
+    ports:
+      - "8000:80"
+
+volumes:
+  mysql_data:
+  audio_uploads:

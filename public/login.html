@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منارة – تسجيل الدخول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link rel="stylesheet" href="assets/css/manara.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+  <!-- Logo -->
+  <div class="logo-area">
+    <div class="logo-icon"><i class="ti ti-mosque"></i></div>
+    <div class="logo-name">مَنَارَة</div>
+    <div class="logo-tagline">حافظ القرآن الكريم بالذكاء الاصطناعي</div>
+  </div>
+
+  <div class="ornament">&#10022; &#10022; &#10022;</div>
+
+  <!-- Tabs -->
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="switchTab('login')">تسجيل الدخول</button>
+    <button class="auth-tab" onclick="switchTab('register')">حساب جديد</button>
+  </div>
+
+  <!-- Login Form -->
+  <div id="tab-login">
+    <div class="input-group mb-8">
+      <i class="ti ti-mail"></i>
+      <input id="login-id" type="text" placeholder="البريد الإلكتروني أو الهاتف">
+    </div>
+    <div class="input-group mb-12">
+      <i class="ti ti-lock"></i>
+      <input id="login-pass" type="password" placeholder="كلمة المرور">
+    </div>
+    <button class="btn btn-primary mb-8" onclick="doLogin()">تسجيل الدخول</button>
+    <div class="divider-text">— أو ادخل برمز OTP —</div>
+    <button class="btn btn-outline" onclick="sendOtp()">إرسال رمز التحقق</button>
+  </div>
+
+  <!-- OTP Form (hidden) -->
+  <div id="tab-otp" style="display:none">
+    <p class="text-center text-muted mb-12" id="otp-hint">تم إرسال رمز التحقق إلى بريدك</p>
+    <div class="input-group mb-12">
+      <i class="ti ti-key"></i>
+      <input id="otp-code" type="text" placeholder="رمز OTP المكون من 6 أرقام" maxlength="6">
+    </div>
+    <button class="btn btn-primary mb-8" onclick="verifyOtp()">تأكيد</button>
+    <button class="btn btn-ghost" onclick="showLogin()">رجوع</button>
+  </div>
+
+  <!-- Register Form -->
+  <div id="tab-register" style="display:none">
+    <div class="input-group mb-8">
+      <i class="ti ti-user"></i>
+      <input id="reg-name" type="text" placeholder="الاسم الكامل">
+    </div>
+    <div class="input-group mb-8">
+      <i class="ti ti-mail"></i>
+      <input id="reg-email" type="email" placeholder="البريد الإلكتروني">
+    </div>
+    <div class="input-group mb-8">
+      <i class="ti ti-phone"></i>
+      <input id="reg-phone" type="tel" placeholder="رقم الهاتف (اختياري)">
+    </div>
+    <div class="input-group mb-12">
+      <i class="ti ti-lock"></i>
+      <input id="reg-pass" type="password" placeholder="كلمة المرور">
+    </div>
+    <button class="btn btn-primary" onclick="doRegister()">إنشاء الحساب</button>
+  </div>
+</div>
+
+<script src="assets/js/manara.js"></script>
+<script>
+const { Auth, Toast } = ManaraApp;
+let _identifier = '';
+
+function switchTab(t) {
+  document.querySelectorAll('.auth-tab').forEach((b,i) => b.classList.toggle('active', (t==='login'&&i===0)||(t==='register'&&i===1)));
+  document.getElementById('tab-login').style.display    = t==='login'    ? '' : 'none';
+  document.getElementById('tab-register').style.display = t==='register' ? '' : 'none';
+  document.getElementById('tab-otp').style.display      = 'none';
+}
+
+async function doLogin() {
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pass').value;
+  if (!id || !pw) return Toast.error('أدخل البريد/الهاتف وكلمة المرور');
+  try {
+    await Auth.login(id, pw);
+    Toast.success('تم تسجيل الدخول بنجاح!');
+    setTimeout(() => window.location.href = '/index.html', 800);
+  } catch(e) { Toast.error(e.message); }
+}
+
+async function sendOtp() {
+  _identifier = document.getElementById('login-id').value.trim();
+  if (!_identifier) return Toast.error('أدخل البريد الإلكتروني أو رقم الهاتف أولاً');
+  try {
+    await ManaraApp.API.post('/auth/otp/resend', { identifier: _identifier });
+    document.getElementById('otp-hint').textContent = `تم إرسال رمز التحقق إلى ${_identifier}`;
+    document.getElementById('tab-login').style.display = 'none';
+    document.getElementById('tab-otp').style.display = '';
+    Toast.success('تم إرسال رمز OTP');
+  } catch(e) { Toast.error(e.message); }
+}
+
+async function verifyOtp() {
+  const code = document.getElementById('otp-code').value.trim();
+  if (code.length !== 6) return Toast.error('رمز OTP مكون من 6 أرقام');
+  try {
+    await Auth.verifyOtp(_identifier, code);
+    Toast.success('تم التحقق بنجاح!');
+    setTimeout(() => window.location.href = '/index.html', 800);
+  } catch(e) { Toast.error(e.message); }
+}
+
+function showLogin() {
+  document.getElementById('tab-otp').style.display = 'none';
+  document.getElementById('tab-login').style.display = '';
+}
+
+async function doRegister() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+  if (!name) return Toast.error('الاسم مطلوب');
+  if (!email && !phone) return Toast.error('أدخل بريداً إلكترونياً أو رقم هاتف');
+  try {
+    _identifier = email || phone;
+    await Auth.register(name, email, phone, pass);
+    Toast.success('تم التسجيل! تحقق من رمز OTP.');
+    document.getElementById('tab-register').style.display = 'none';
+    document.getElementById('tab-otp').style.display = '';
+  } catch(e) { Toast.error(e.message); }
+}
+
+if (ManaraApp.API.isLoggedIn()) window.location.href = '/index.html';
+</script>
+</body>
+</html>
